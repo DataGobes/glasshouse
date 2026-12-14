@@ -8,7 +8,9 @@ Add `data-theme="datagobes"` (default), `data-theme="dark"`, or `data-theme="cor
 
 ## Font Loading
 
-Use Google Fonts via `@import` at the top of the `<style>` block. Do NOT embed fonts as base64 — it bloats the file and breaks rendering.
+By default the deck makes **no third-party requests**: it relies on the system font stack declared in `--font-display` / `--font-mono` below. A privacy audit should not send the reader's IP address to a font CDN when the file is opened (see `references/trackers.md`, Google Fonts).
+
+`generate.js --web-fonts` opts in to Inter / JetBrains Mono from Google Fonts by adding the `@import` below at the top of the `<style>` block. Do NOT embed fonts as base64 — it bloats the file and breaks rendering.
 
 ```css
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
@@ -48,8 +50,8 @@ Light cream background (`#f0ebe0`) with warm dark text (`#1c1917`), ember accent
     --grid-color: rgba(28,25,23,0.02);
 
     /* Typography */
-    --font-display: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+    --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
     --title-size: clamp(1.75rem, 5vw, 4rem);
     --h2-size: clamp(1.4rem, 3.5vw, 2.5rem);
     --h3-size: clamp(1rem, 2vw, 1.4rem);
@@ -1671,7 +1673,7 @@ This replaces the brand-footer for non-branded scans. When `--company` is provid
     <title>Privacy Audit #{EPISODE}: {DOMAIN} — datagobes.dev</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+        /* No @import by default (no third-party requests). generate.js --web-fonts adds the Google Fonts @import here. */
 
         /* Theme CSS: include ALL theme variable blocks (datagobes + dark + corporate) */
         /* Component + layout CSS (all sections above) */
