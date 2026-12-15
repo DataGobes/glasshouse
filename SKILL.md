@@ -17,7 +17,7 @@ The skill has two subcommands sharing one slash command. Parse `ARGUMENTS` to ro
 | First token | Mode | Example |
 |---|---|---|
 | (URL) or `scan <url>` | **scan** (default) | `/glasshouse www.example.com`, `/glasshouse scan www.example.com` |
-| `file <scan-json-path>` | **file** (build complaint) | `/glasshouse file /tmp/glasshouse-example.com-*.json` |
+| `file <analysis-json-path>` | **file** (build complaint) | `/glasshouse file /tmp/privacy-analysis-example.com.json` |
 
 If the first token is `scan` or `file`, treat it as the mode and use the remaining arguments as the mode's input. Otherwise default to `scan` mode with the whole argument as the URL.
 
@@ -297,7 +297,7 @@ grep -c 'rp-bar-pre\|rp-bar-post' {OUTPUT_HTML}
 2. Check `findings.auditTrail.preConsent` — data must be at `findings.auditTrail`, NOT `findings.auditTrailPre`. The slides.include keys `auditTrailPre`/`auditTrailPost` are slide identifiers only; the data lives at `findings.auditTrail.{preConsent,postConsent}`.
 3. Fix the analysis JSON and re-run `generate.js`.
 
-Report file paths and the slide count to the user once verified. If they may want to file a complaint based on the findings, offer it (e.g. "Want me to turn this into a complaint dossier for the Dutch AP? Run `/glasshouse file <scan-json-path>`.").
+Report file paths and the slide count to the user once verified. If they may want to file a complaint based on the findings, offer it (e.g. "Want me to turn this into a complaint dossier for the Dutch AP? Run `/glasshouse file /tmp/privacy-analysis-{domain}.json`.").
 
 ## Episode numbering
 
@@ -347,7 +347,7 @@ When writing the audit narrative for a site with `rejectAccessibility === "layer
 
 # File mode (DPA complaint builder)
 
-`/glasshouse file <scan-json-path>` turns an existing scan into a ready-to-submit GDPR complaint dossier for a user-chosen Data Protection Authority. The command is fully local, fully offline after the scan is loaded, and performs no automated submission — the dossier is for the user to review and file themselves.
+`/glasshouse file <analysis-json-path>` turns an existing scan into a ready-to-submit GDPR complaint dossier for a user-chosen Data Protection Authority. The input is the **analysis JSON** from Step 8 (`privacy-analysis-{domain}.json`), not the raw scanner output (`glasshouse-{domain}-{timestamp}.json`); the builder refuses the latter. Keep the scanner's screenshots (`glasshouse-{domain}-*-{variant}-{viewport|fullpage}.png`) in the same folder as the analysis JSON and they are copied into `evidence/screenshots/`. The command is fully local, fully offline after the scan is loaded, and performs no automated submission — the dossier is for the user to review and file themselves.
 
 ## Agent-driven curation flow
 

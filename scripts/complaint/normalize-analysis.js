@@ -72,10 +72,20 @@ function normalizeConsent(consent) {
   if (!consent) return undefined;
   const hasReject = !!(consent.rejectText && String(consent.rejectText).trim());
   const symmetric = consent.isAsymmetric === false;
+  // No banner at all (detected === false) means there is no reject control to
+  // judge: leave rejectAccessible undefined instead of false, otherwise the
+  // curator files "reject not accessible from the first layer" against a
+  // site that shows no consent banner in the first place.
+  // Analysts write "nothing here" in many ways: "", "n/a", "(none)", "None", "-".
+  const stated = (v) => !['', 'na', 'none', 'no', 'nil', 'null'].includes(String(v == null ? '' : v).replace(/[^a-z0-9]/gi, '').toLowerCase());
+  const platformSaysNone = /^\W*none\b/i.test(String(consent.platform == null ? '' : consent.platform));
+  const noBanner = consent.detected === false ||
+    (consent.detected === undefined &&
+      (platformSaysNone || (!stated(consent.acceptText) && !stated(consent.rejectText))));
   return {
     ...consent,
     bannerDetected: !!consent.detected,
-    rejectAccessible: hasReject && symmetric,
+    rejectAccessible: noBanner ? undefined : (hasReject && symmetric),
     cmpPlatform: consent.platform
   };
 }

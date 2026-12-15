@@ -46,3 +46,14 @@ test('loadScan throws for unsupported schemaVersion', () => {
     fs.unlinkSync(tmp);
   }
 });
+
+test('loadScan rejects raw scanner output with a pointer to the analysis JSON', () => {
+  const raw = path.join(__dirname, '..', 'fixtures', 'raw-scan-sample.json');
+  assert.throws(() => loadScan(raw), /raw scanner output[\s\S]*privacy-analysis-/);
+});
+
+test('loadScan records where the scan was read from without serialising it', () => {
+  const result = loadScan(fixture);
+  assert.equal(result.sourceDir, path.dirname(fixture));
+  assert.ok(!JSON.stringify(result).includes('sourceDir'));
+});

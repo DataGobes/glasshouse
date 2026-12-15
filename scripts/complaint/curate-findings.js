@@ -95,7 +95,7 @@ function extractCandidates(scan) {
       actionable: true,
       evidencePointers: [{ file: 'screenshots/banner-viewport.png' }]
     });
-  } else if (f.consent && f.consent.rejectAccessible === false) {
+  } else if (f.consent && f.consent.rejectAccessible === false && f.consent.detected !== false) {
     out.push({
       id: hashId(['rejectInaccessible']),
       kind: 'rejectInaccessible',

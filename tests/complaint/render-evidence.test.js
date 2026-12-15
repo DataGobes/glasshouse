@@ -64,3 +64,21 @@ test('writeEvidence renders timeline events using schema field names (time/title
   assert.match(tl, /t\+0ms: Page load begins — www\.linkedin\.com \[essential\]/);
   assert.match(tl, /t\+320ms: CDN stylesheet loaded — static\.licdn\.com \[essential\]/);
 });
+
+test('writeEvidence falls back to the scanner screenshots kept next to the scan file', () => {
+  const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+  const { loadScan } = require('../../scripts/complaint/load-scan');
+  const src = fs.mkdtempSync(path.join(os.tmpdir(), 'ev-src-'));
+  const fixtureScan = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'sample-scan.json'), 'utf8'));
+  delete fixtureScan.screenshots;
+  fs.writeFileSync(path.join(src, 'scan.json'), JSON.stringify(fixtureScan));
+  const d = fixtureScan.meta.domain;
+  fs.writeFileSync(path.join(src, `glasshouse-${d}-2026-01-01T00-00-00-000Z-ignore-viewport.png`), 'png1');
+  fs.writeFileSync(path.join(src, `glasshouse-${d}-2026-01-01T00-00-00-000Z-reject-fullpage.png`), 'png2');
+  fs.writeFileSync(path.join(src, 'glasshouse-other.test-2026-01-01T00-00-00-000Z-ignore-viewport.png'), 'other');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ev-out-'));
+  writeEvidence(out, loadScan(path.join(src, 'scan.json')), []);
+  assert.deepEqual(fs.readdirSync(path.join(out, 'screenshots')).sort(), ['ignore-viewport.png', 'reject-fullpage.png']);
+  const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
+  assert.ok(manifest.files.some((f) => /screenshots\/ignore-viewport\.png$/.test(f.path || f.file || f.name || '')), 'screenshots are in the manifest');
+});
