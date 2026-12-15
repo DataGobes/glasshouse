@@ -269,6 +269,8 @@ cd $SKILL_DIR && node scripts/generate.js /tmp/privacy-analysis-{domain}.json --
 
 The script reads the JSON, extracts CSS/JS from `templates/presentation-theme.md`, builds slides with auto-pagination, and generates both `.html` and `.md` files.
 
+The HTML is self-contained and makes no third-party requests when opened (system font stack). Only add `--web-fonts` if the user explicitly asks for the Inter / JetBrains Mono look and accepts that opening the deck then contacts Google Fonts.
+
 ### Step 11: Verify output
 
 **Do not just check that the script ran — verify the key slides actually rendered data.**

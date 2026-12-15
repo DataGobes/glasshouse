@@ -6,7 +6,11 @@
  *   1. HTML presentation using the presentation theme
  *   2. Markdown report
  *
- * Usage: node generate.js <analysis.json> [--output-dir <dir>] [--scan-json <scan.json>]
+ * Usage: node generate.js <analysis.json> [--output-dir <dir>] [--scan-json <scan.json>] [--web-fonts]
+ *
+ * By default the generated HTML makes no third-party requests: it uses a
+ * system font stack. Pass --web-fonts to load Inter / JetBrains Mono from
+ * Google Fonts (this sends the reader's IP address to Google on open).
  *
  * This replaces Claude acting as a template engine, saving ~65K tokens per run.
  */
@@ -92,6 +96,9 @@ if (!args.length) {
 
 const jsonPath = args[0];
 const includePrivateAppendix = args.includes("--include-private-appendix");
+// Opt-in only: a privacy audit deck should not phone home when it is opened.
+const useWebFonts = args.includes("--web-fonts");
+const WEB_FONTS_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');";
 const outputDirIdx = args.indexOf("--output-dir");
 const outputDir = outputDirIdx !== -1 ? args[outputDirIdx + 1] : process.cwd();
 const suffixIdx = args.indexOf("--suffix");
@@ -2916,8 +2923,7 @@ const html = `<!DOCTYPE html>
     <title>Privacy Audit #${ep}: ${esc(meta.domain)}${meta.theme === "datagobes" ? " &mdash; datagobes.dev" : ""}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F512;</text></svg>">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-${css}
+${useWebFonts ? "        " + WEB_FONTS_IMPORT + "\n" : ""}${css}
     </style>
 </head>
 <body>
