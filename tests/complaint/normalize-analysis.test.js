@@ -180,6 +180,14 @@ test('normalizeAnalysis does not claim an inaccessible reject when there is no b
   assert.equal(explicit.findings.consent.rejectAccessible, undefined);
   const implicit = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { platform: 'None', acceptText: 'n/a', rejectText: '' } } });
   assert.equal(implicit.findings.consent.rejectAccessible, undefined);
+  // shape seen in a real analysis: no `detected`, platform "None", acceptText "(none)"
+  const real = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { platform: 'None', bannerText: 'No consent banner is shown.', acceptText: '(none)', isAsymmetric: false } } });
+  assert.equal(real.findings.consent.rejectAccessible, undefined);
+  const wordy = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { platform: 'None — Art. 5(3) not triggered', acceptText: 'n/a', rejectText: 'n/a', isAsymmetric: false } } });
+  assert.equal(wordy.findings.consent.rejectAccessible, undefined);
+  // a real banner without a reject button must still be reported
+  const acceptOnly = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { platform: 'Cookiebot', acceptText: 'Accept all', isAsymmetric: false } } });
+  assert.equal(acceptOnly.findings.consent.rejectAccessible, false);
   const banner = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { detected: true, acceptText: 'Accept all', isAsymmetric: true } } });
   assert.equal(banner.findings.consent.rejectAccessible, false);
 });

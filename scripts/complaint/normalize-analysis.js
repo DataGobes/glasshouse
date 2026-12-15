@@ -76,9 +76,12 @@ function normalizeConsent(consent) {
   // judge: leave rejectAccessible undefined instead of false, otherwise the
   // curator files "reject not accessible from the first layer" against a
   // site that shows no consent banner in the first place.
-  const stated = (v) => !!(v && String(v).trim() && !/^(n\/?a|none|-)$/i.test(String(v).trim()));
+  // Analysts write "nothing here" in many ways: "", "n/a", "(none)", "None", "-".
+  const stated = (v) => !['', 'na', 'none', 'no', 'nil', 'null'].includes(String(v == null ? '' : v).replace(/[^a-z0-9]/gi, '').toLowerCase());
+  const platformSaysNone = /^\W*none\b/i.test(String(consent.platform == null ? '' : consent.platform));
   const noBanner = consent.detected === false ||
-    (consent.detected === undefined && !stated(consent.acceptText) && !stated(consent.rejectText));
+    (consent.detected === undefined &&
+      (platformSaysNone || (!stated(consent.acceptText) && !stated(consent.rejectText))));
   return {
     ...consent,
     bannerDetected: !!consent.detected,
