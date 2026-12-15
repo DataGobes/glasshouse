@@ -130,3 +130,9 @@ test('applyUserChoices returns only candidates whose id is confirmed', () => {
   assert.equal(confirmed.length, 1);
   assert.equal(confirmed[0].id, firstId);
 });
+
+test('extractCandidates files no reject finding against a site without a consent banner', () => {
+  const scan = { meta: { schemaVersion: '1', domain: 'x.test' }, findings: { consent: { detected: false, rejectAccessible: false } } };
+  const kinds = extractCandidates(scan).map((c) => c.kind);
+  assert.ok(!kinds.includes('rejectInaccessible'), 'no banner, no reject-accessibility finding');
+});

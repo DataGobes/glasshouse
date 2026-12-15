@@ -77,11 +77,29 @@ function copyScreenshots(dir, scan) {
   const ss = (scan.screenshots || {});
   const targetDir = path.join(dir, 'screenshots');
   fs.mkdirSync(targetDir, { recursive: true });
+  let copied = 0;
   for (const [label, p] of Object.entries(ss)) {
     if (p && fs.existsSync(p)) {
       const name = `${label}.png`;
       fs.copyFileSync(p, path.join(targetDir, name));
+      copied++;
     }
+  }
+  if (copied > 0 || !scan.sourceDir) return;
+  // The analysis JSON carries no screenshot paths, and the scanner writes its
+  // PNGs to /tmp, which is gone after a reboot. Take the scanner's screenshots
+  // for this domain from the folder the scan was loaded from, if they were
+  // kept there: glasshouse-<domain>-<timestamp>-<variant>-<viewport|fullpage>.png
+  const domain = String((scan.meta && scan.meta.domain) || '').replace(/^www\./, '');
+  if (!domain) return;
+  let entries = [];
+  try { entries = fs.readdirSync(scan.sourceDir); } catch (_) { return; }
+  const prefix = `glasshouse-${domain}-`;
+  for (const f of entries.sort()) {
+    if (!f.startsWith(prefix) || !f.toLowerCase().endsWith('.png')) continue;
+    const m = f.match(/-(ignore|accept|reject)-(viewport|fullpage)\.png$/i);
+    const name = m ? `${m[1].toLowerCase()}-${m[2].toLowerCase()}.png` : f;
+    fs.copyFileSync(path.join(scan.sourceDir, f), path.join(targetDir, name));
   }
 }
 

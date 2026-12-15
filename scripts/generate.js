@@ -3109,6 +3109,7 @@ const domain = meta.domain.replace(/[^a-zA-Z0-9.-]/g, "_");
 const htmlPath = path.join(outputDir, `${domain}-privacy-audit${suffix}.html`);
 const mdPath = path.join(outputDir, `${domain}-privacy-audit${suffix}.md`);
 
+fs.mkdirSync(outputDir, { recursive: true });
 fs.writeFileSync(htmlPath, html, "utf-8");
 fs.writeFileSync(mdPath, generateMarkdown(), "utf-8");
 

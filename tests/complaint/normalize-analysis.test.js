@@ -173,3 +173,13 @@ test('normalizeAnalysis rejects an overlong single-segment excerpt as a name', (
   const out = normalizeAnalysis(scan);
   assert.equal(out.findings.controller, undefined);
 });
+
+test('normalizeAnalysis does not claim an inaccessible reject when there is no banner', () => {
+  const base = { meta: { domain: 'x.test' }, findings: { legalPages: [] } };
+  const explicit = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { detected: false, platform: null } } });
+  assert.equal(explicit.findings.consent.rejectAccessible, undefined);
+  const implicit = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { platform: 'None', acceptText: 'n/a', rejectText: '' } } });
+  assert.equal(implicit.findings.consent.rejectAccessible, undefined);
+  const banner = normalizeAnalysis({ ...base, findings: { ...base.findings, consent: { detected: true, acceptText: 'Accept all', isAsymmetric: true } } });
+  assert.equal(banner.findings.consent.rejectAccessible, false);
+});
